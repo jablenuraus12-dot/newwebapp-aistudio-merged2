@@ -1622,14 +1622,24 @@ textarea {
   color: var(--text-primary);
   font-size: 16px;
   outline: none;
+  color-scheme: dark;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .field-input:focus,
+.field-input:focus-visible,
 .field-select:focus,
-.field-textarea:focus {
+.field-select:focus-visible,
+.field-textarea:focus,
+.field-textarea:focus-visible {
   border-color: var(--teal-bright);
-  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.14);
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.2);
+}
+
+.field-input[aria-invalid='true'],
+.field-select[aria-invalid='true'],
+.field-textarea[aria-invalid='true'] {
+  border-color: rgba(253, 164, 175, 0.65);
 }
 
 .field-textarea {
@@ -1638,7 +1648,8 @@ textarea {
 }
 
 .field-error {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 500;
   color: var(--danger);
 }
 
@@ -1664,6 +1675,24 @@ textarea {
 .slot-btn:hover {
   border-color: var(--border-glass-strong);
   color: var(--text-primary);
+}
+
+.slot-btn:focus-visible,
+.step-pill:focus-visible,
+.consent-row input[type='checkbox']:focus-visible,
+.btn-primary:focus-visible,
+.btn-secondary:focus-visible,
+.btn-inline-recovery:focus-visible {
+  outline: 2px solid var(--teal-bright);
+  outline-offset: 2px;
+}
+
+.btn-primary:disabled,
+.btn-secondary:disabled,
+.step-pill:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
 }
 
 .slot-btn.is-active {
@@ -1701,13 +1730,39 @@ textarea {
 }
 
 .form-banner-error {
-  padding: 12px 14px;
+  padding: 14px 16px;
   border-radius: var(--radius-sm);
   background: var(--danger-bg);
-  border: 1px solid rgba(253, 164, 175, 0.35);
-  color: var(--danger);
+  border: 1px solid rgba(253, 164, 175, 0.45);
+  color: #ffe4e6;
   font-size: 0.88rem;
-  margin-bottom: 16px;
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+
+.error-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-inline-recovery {
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(253, 164, 175, 0.45);
+  background: rgba(7, 16, 20, 0.55);
+  color: #ffe4e6;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-inline-recovery:hover {
+  background: rgba(244, 63, 94, 0.2);
+  border-color: var(--danger);
 }
 
 .summary-row {

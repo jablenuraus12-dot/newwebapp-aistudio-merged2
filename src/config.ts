@@ -1,4 +1,6 @@
 export const FORM_ENDPOINT = (import.meta.env.VITE_FORM_ENDPOINT ?? '').trim();
+export const FORM_BACKUP_ENDPOINT = (import.meta.env.VITE_FORM_BACKUP_ENDPOINT ?? '').trim();
+export const HAS_FORM_ENDPOINT = Boolean(FORM_ENDPOINT || FORM_BACKUP_ENDPOINT);
 
 export const SITE = {
   brand: 'D4S Platform',
@@ -49,4 +51,9 @@ export function formatDhakaDateTime(date: Date): {
     .toUpperCase();
 
   return { weekday, dateLabel, timeLabel };
+}
+
+export function formatDhakaFullTimestamp(date: Date): string {
+  const { weekday, dateLabel, timeLabel } = formatDhakaDateTime(date);
+  return `${weekday}, ${dateLabel} · ${timeLabel} BST`;
 }

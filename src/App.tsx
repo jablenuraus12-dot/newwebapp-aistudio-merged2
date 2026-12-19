@@ -40,12 +40,31 @@ type ParsedRoute =
   | { page: 'notfound'; raw: string };
 
 function parseHashRoute(rawHash: string): ParsedRoute {
-  const cleaned = rawHash.replace(/^#/, '') || '/';
-  const [rawPath, queryString = ''] = cleaned.split('?');
+  // Collapse accidental double-hashes (e.g. "##/book" or "#/#/book")
+  const withoutLeadingHashes = (rawHash || '').replace(/^#+/, '').replace(/^\/#+/, '/');
+  // Strip any accidental trailing fragment inside the hash
+  const beforeFragment = withoutLeadingHashes.split('#')[0] || '/';
+  const [rawPath, hashQueryString = ''] = beforeFragment.split('?');
   const normalizedPath = rawPath.startsWith('/') ? rawPath : `/${rawPath}`;
   const trimmedPath = normalizedPath.length > 1 ? normalizedPath.replace(/\/+$/, '') : '/';
   const segments = trimmedPath.split('/').filter(Boolean);
-  const params = new URLSearchParams(queryString);
+  const hashParams = new URLSearchParams(hashQueryString);
+  const searchParams =
+    typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+
+  const readParam = (...keys: string[]): string => {
+    for (const k of keys) {
+      const fromHash = hashParams.get(k);
+      if (fromHash && fromHash.trim()) return fromHash.trim();
+    }
+    if (searchParams) {
+      for (const k of keys) {
+        const fromSearch = searchParams.get(k);
+        if (fromSearch && fromSearch.trim()) return fromSearch.trim();
+      }
+    }
+    return '';
+  };
 
   if (segments.length === 0) return { page: 'home' };
 
@@ -63,16 +82,31 @@ function parseHashRoute(rawHash: string): ParsedRoute {
 
   if (root === 'process' && segments.length === 1) return { page: 'process' };
   if (root === 'about' && segments.length === 1) return { page: 'about' };
-  if ((root === 'book' || root === 'consultation' || root === 'contact') && segments.length === 1) {
-    const topicParam = params.get('topic') || params.get('build') || '';
-    return { page: 'book', topic: topicParam.trim() };
+  if (
+    (root === 'book' ||
+      root === 'consultation' ||
+      root === 'contact' ||
+      root === 'inquiry' ||
+      root === 'schedule') &&
+    segments.length === 1
+  ) {
+    return {
+      page: 'book',
+      topic: readParam('topic', 'build', 'service', 'product'),
+    };
   }
 
   return { page: 'notfound', raw: trimmedPath };
 }
 
 function navigate(hash: string) {
-  window.location.hash = hash;
+  const cleaned = hash.replace(/^#+/, '');
+  const normalized = cleaned.startsWith('/') ? `#${cleaned}` : `#/${cleaned}`;
+  if (window.location.hash === normalized) {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  window.location.hash = normalized;
 }
 
 function bookingHref(topic: string): string {
@@ -223,7 +257,13 @@ export function App() {
           {route.page === 'work-detail' && <WorkDetailView rawSlug={route.slug} />}
           {route.page === 'process' && <ProcessView />}
           {route.page === 'about' && <AboutView />}
-          {route.page === 'book' && <BookingPage initialTopic={route.topic} onNavigate={navigate} />}
+          {route.page === 'book' && (
+            <BookingPage
+              initialTopic={route.topic}
+              currentHash={hash}
+              onNavigate={navigate}
+            />
+          )}
           {route.page === 'notfound' && <NotFoundView raw={route.raw} />}
         </div>
       </main>
